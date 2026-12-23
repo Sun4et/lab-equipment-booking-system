@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: lab-equipment-booking-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "${DB_URL:jdbc:mysql://localhost:3306/lab_equipment_booking?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true}"
+    username: "${DB_USERNAME:root}"
+    password: "${DB_PASSWORD:123456}"
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  web:
+    resources:
+      cache:
+        period: 0
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.labequipmentbookingsystem.entity,com.example.labequipmentbookingsystem.vo
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    secret: "${JWT_SECRET:LabEquipmentBookingSystemJwtSecretKey2026ForHS256Signature!}"
+    expire-hours: 24
+    issuer: lab-equipment-booking-system
+
+logging:
+  level:
+    root: info
+    com.example.labequipmentbookingsystem: info
+    com.example.labequipmentbookingsystem.mapper: info
