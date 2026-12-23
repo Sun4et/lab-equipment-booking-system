@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.labequipmentbookingsystem.mapper.EquipmentMapper">
+
+    <sql id="equipmentColumns">
+        e.id, e.name, e.model, e.category_id, c.name AS category_name,
+        e.lab_id, l.name AS lab_name, e.total_stock, e.status, e.description,
+        e.create_time, e.update_time
+    </sql>
+
+    <sql id="equipmentWhere">
+        <where>
+            <if test="keyword != null">
+                AND (e.name LIKE CONCAT('%', #{keyword}, '%')
+                OR e.model LIKE CONCAT('%', #{keyword}, '%')
+                OR e.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND e.category_id = #{categoryId}
+            </if>
+            <if test="labId != null">
+                AND e.lab_id = #{labId}
+            </if>
+            <if test="status != null">
+                AND e.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(*)
+        FROM equipment e
+        <include refid="equipmentWhere"/>
+    </select>
+
+    <select id="selectVOByQuery" resultType="EquipmentVO">
+        SELECT <include refid="equipmentColumns"/>
+        FROM equipment e
+        LEFT JOIN equipment_category c ON c.id = e.category_id
+        LEFT JOIN laboratory l ON l.id = e.lab_id
+        <include refid="equipmentWhere"/>
+        ORDER BY e.id ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectById" resultType="Equipment">
+        SELECT id, name, model, category_id, lab_id, total_stock, status, description, create_time, update_time
+        FROM equipment
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="Equipment">
+        SELECT id, name, model, category_id, lab_id, total_stock, status, description, create_time, update_time
+        FROM equipment
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <insert id="insert" parameterType="Equipment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO equipment (name, model, category_id, lab_id, total_stock, status, description)
+        VALUES (#{name}, #{model}, #{categoryId}, #{labId}, #{totalStock}, #{status}, #{description})
+    </insert>
+
+    <update id="update" parameterType="Equipment">
+        UPDATE equipment
+        SET name = #{name},
+            model = #{model},
+            category_id = #{categoryId},
+            lab_id = #{labId},
+            total_stock = #{totalStock},
+            status = #{status},
+            description = #{description},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM equipment WHERE id = #{id}
+    </delete>
+
+    <select id="countByCategoryId" resultType="long">
+        SELECT COUNT(*) FROM equipment WHERE category_id = #{categoryId}
+    </select>
+
+    <select id="countByLabId" resultType="long">
+        SELECT COUNT(*) FROM equipment WHERE lab_id = #{labId}
+    </select>
+
+    <select id="sumActiveQuantity" resultType="long">
+        SELECT COALESCE(SUM(quantity), 0)
+        FROM equipment_booking
+        WHERE equipment_id = #{equipmentId}
+          AND status IN ('PENDING', 'APPROVED')
+          AND start_time &lt; #{endTime}
+          AND end_time &gt; #{startTime}
+    </select>
+
+    <select id="sumActiveFutureQuantity" resultType="long">
+        SELECT COALESCE(SUM(quantity), 0)
+        FROM equipment_booking
+        WHERE equipment_id = #{equipmentId}
+          AND status IN ('PENDING', 'APPROVED')
+          AND end_time &gt; NOW()
+    </select>
+</mapper>

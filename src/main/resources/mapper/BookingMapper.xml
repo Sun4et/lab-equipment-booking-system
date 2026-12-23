@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.labequipmentbookingsystem.mapper.BookingMapper">
+
+    <sql id="bookingFrom">
+        FROM equipment_booking b
+        JOIN sys_user u ON u.id = b.user_id
+        JOIN equipment e ON e.id = b.equipment_id
+        LEFT JOIN equipment_category c ON c.id = e.category_id
+        LEFT JOIN laboratory l ON l.id = e.lab_id
+        LEFT JOIN sys_user a ON a.id = b.approver_id
+    </sql>
+
+    <sql id="bookingColumns">
+        b.id, b.booking_no, b.user_id, u.username, u.real_name AS user_real_name, u.role AS user_role,
+        u.department AS user_department, b.equipment_id, e.name AS equipment_name, e.model AS equipment_model,
+        c.name AS category_name, l.name AS lab_name, b.quantity, b.start_time, b.end_time, b.purpose,
+        b.status, b.approval_comment, b.approver_id, a.real_name AS approver_name, b.approve_time,
+        b.return_time, b.create_time, b.update_time
+    </sql>
+
+    <sql id="bookingWhere">
+        <where>
+            <if test="userId != null">
+                AND b.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+            <if test="ownerRole != null">
+                AND u.role = #{ownerRole}
+            </if>
+            <if test="keyword != null">
+                AND (b.booking_no LIKE CONCAT('%', #{keyword}, '%')
+                OR e.name LIKE CONCAT('%', #{keyword}, '%')
+                OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                OR u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR b.purpose LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert" parameterType="Booking" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO equipment_booking (booking_no, user_id, equipment_id, quantity, start_time, end_time,
+                                       purpose, status, approval_comment, approver_id, approve_time)
+        VALUES (#{bookingNo}, #{userId}, #{equipmentId}, #{quantity}, #{startTime}, #{endTime},
+                #{purpose}, #{status}, #{approvalComment}, #{approverId}, #{approveTime})
+    </insert>
+
+    <select id="selectById" resultType="Booking">
+        SELECT id, booking_no, user_id, equipment_id, quantity, start_time, end_time, purpose, status,
+               approval_comment, approver_id, approve_time, return_time, create_time, update_time
+        FROM equipment_booking
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectVOById" resultType="BookingVO">
+        SELECT <include refid="bookingColumns"/>
+        <include refid="bookingFrom"/>
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="countVOByQuery" resultType="long">
+        SELECT COUNT(*)
+        <include refid="bookingFrom"/>
+        <include refid="bookingWhere"/>
+    </select>
+
+    <select id="selectVOByQuery" resultType="BookingVO">
+        SELECT <include refid="bookingColumns"/>
+        <include refid="bookingFrom"/>
+        <include refid="bookingWhere"/>
+        ORDER BY (b.status = 'PENDING') DESC, b.create_time DESC, b.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectRecent" resultType="BookingVO">
+        SELECT <include refid="bookingColumns"/>
+        <include refid="bookingFrom"/>
+        ORDER BY b.create_time DESC, b.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="review">
+        UPDATE equipment_booking
+        SET status = #{newStatus},
+            approval_comment = #{comment},
+            approver_id = #{approverId},
+            approve_time = #{approveTime},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = #{expectedStatus}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE equipment_booking
+        SET status = #{newStatus},
+            return_time = #{returnTime},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = #{expectedStatus}
+    </update>
+
+    <select id="countByEquipmentId" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE equipment_id = #{equipmentId}
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByUserAndStatus" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE user_id = #{userId} AND status = #{status}
+    </select>
+
+    <select id="countPendingByOwnerRole" resultType="long">
+        SELECT COUNT(*)
+        FROM equipment_booking b
+        JOIN sys_user u ON u.id = b.user_id
+        WHERE b.status = 'PENDING' AND u.role = #{ownerRole}
+    </select>
+
+    <select id="countPending" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE status = 'PENDING'
+    </select>
+</mapper>

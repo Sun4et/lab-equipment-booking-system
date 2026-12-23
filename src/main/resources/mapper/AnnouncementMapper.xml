@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.labequipmentbookingsystem.mapper.AnnouncementMapper">
+
+    <sql id="announcementColumns">
+        a.id, a.title, a.content, a.publisher_id, u.real_name AS publisher_name, a.status,
+        a.create_time, a.update_time
+    </sql>
+
+    <sql id="announcementWhere">
+        <where>
+            <if test="keyword != null">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(*)
+        FROM announcement a
+        <include refid="announcementWhere"/>
+    </select>
+
+    <select id="selectVOByQuery" resultType="AnnouncementVO">
+        SELECT <include refid="announcementColumns"/>
+        FROM announcement a
+        JOIN sys_user u ON u.id = a.publisher_id
+        <include refid="announcementWhere"/>
+        ORDER BY a.create_time DESC, a.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectVOById" resultType="AnnouncementVO">
+        SELECT <include refid="announcementColumns"/>
+        FROM announcement a
+        JOIN sys_user u ON u.id = a.publisher_id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="Announcement">
+        SELECT id, title, content, publisher_id, status, create_time, update_time
+        FROM announcement
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="Announcement" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcement (title, content, publisher_id, status)
+        VALUES (#{title}, #{content}, #{publisherId}, #{status})
+    </insert>
+
+    <update id="update" parameterType="Announcement">
+        UPDATE announcement
+        SET title = #{title},
+            content = #{content},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM announcement WHERE id = #{id}
+    </delete>
+
+    <select id="countByPublisher" resultType="long">
+        SELECT COUNT(*) FROM announcement WHERE publisher_id = #{publisherId}
+    </select>
+</mapper>

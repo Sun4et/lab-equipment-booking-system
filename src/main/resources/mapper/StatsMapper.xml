@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.labequipmentbookingsystem.mapper.StatsMapper">
+
+    <select id="countUsers" resultType="long">
+        SELECT COUNT(*) FROM sys_user
+    </select>
+
+    <select id="countUsersByRole" resultType="long">
+        SELECT COUNT(*) FROM sys_user WHERE role = #{role}
+    </select>
+
+    <select id="countEquipment" resultType="long">
+        SELECT COUNT(*) FROM equipment
+    </select>
+
+    <select id="sumTotalStock" resultType="long">
+        SELECT COALESCE(SUM(total_stock), 0) FROM equipment
+    </select>
+
+    <select id="countLabs" resultType="long">
+        SELECT COUNT(*) FROM laboratory
+    </select>
+
+    <select id="countCategories" resultType="long">
+        SELECT COUNT(*) FROM equipment_category
+    </select>
+
+    <select id="countBookings" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking
+    </select>
+
+    <select id="countPendingBookings" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE status = 'PENDING'
+    </select>
+
+    <select id="countTodayBookings" resultType="long">
+        SELECT COUNT(*) FROM equipment_booking WHERE create_time &gt;= CURDATE()
+    </select>
+
+    <select id="countAvailableEquipment" resultType="long">
+        SELECT COUNT(*) FROM equipment WHERE status = 'AVAILABLE'
+    </select>
+
+    <select id="countPublishedAnnouncements" resultType="long">
+        SELECT COUNT(*) FROM announcement WHERE status = 1
+    </select>
+
+    <select id="countBookingsByStatus" resultType="ChartItem">
+        SELECT status AS name, COUNT(*) AS value
+        FROM equipment_booking
+        GROUP BY status
+        ORDER BY value DESC
+    </select>
+
+    <select id="countEquipmentByCategory" resultType="ChartItem">
+        SELECT c.name AS name, COUNT(e.id) AS value
+        FROM equipment_category c
+        LEFT JOIN equipment e ON e.category_id = c.id
+        GROUP BY c.id, c.name, c.sort_order
+        ORDER BY c.sort_order ASC
+    </select>
+
+    <select id="countBookingTrend" resultType="ChartItem">
+        SELECT DATE_FORMAT(create_time, '%m-%d') AS name, COUNT(*) AS value
+        FROM equipment_booking
+        WHERE create_time &gt;= #{startDate}
+        GROUP BY DATE_FORMAT(create_time, '%m-%d')
+        ORDER BY MIN(create_time) ASC
+    </select>
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.labequipmentbookingsystem.mapper.LaboratoryMapper">
+
+    <sql id="labColumns">
+        id, name, location, description, status, create_time, update_time
+    </sql>
+
+    <select id="selectAll" resultType="Laboratory">
+        SELECT <include refid="labColumns"/>
+        FROM laboratory
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultType="Laboratory">
+        SELECT <include refid="labColumns"/>
+        FROM laboratory
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByName" resultType="long">
+        SELECT COUNT(*)
+        FROM laboratory
+        WHERE name = #{name}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="Laboratory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO laboratory (name, location, description, status)
+        VALUES (#{name}, #{location}, #{description}, #{status})
+    </insert>
+
+    <update id="update" parameterType="Laboratory">
+        UPDATE laboratory
+        SET name = #{name},
+            location = #{location},
+            description = #{description},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM laboratory WHERE id = #{id}
+    </delete>
+</mapper>
