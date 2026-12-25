@@ -1,0 +1,192 @@
+:root {
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #60a5fa;
+  --el-color-primary-light-5: #93c5fd;
+  --el-color-primary-light-7: #bfdbfe;
+  --el-color-primary-light-8: #dbeafe;
+  --el-color-primary-light-9: #eff6ff;
+  --el-color-primary-dark-2: #1d4ed8;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --app-bg: #f5f6f8;
+  --app-card: #ffffff;
+  --app-border: #e9edf2;
+  --app-text: #1f2937;
+  --app-text-secondary: #6b7280;
+  --app-text-light: #9ca3af;
+  --app-sidebar-width: 228px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  color: var(--app-text);
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+
+a {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-heading h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.page-heading p {
+  margin-top: 6px;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+.app-card {
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.filter-card {
+  padding: 16px 18px 4px;
+}
+
+.filter-card .el-form-item {
+  margin-bottom: 12px;
+}
+
+.table-card {
+  padding: 8px 16px 16px;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+.muted {
+  color: var(--app-text-secondary);
+}
+
+.mono {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flex-align {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-button {
+  font-weight: 500;
+}
+
+.el-card {
+  border-radius: 14px;
+  border-color: var(--app-border);
+}
+
+.el-table {
+  --el-table-header-bg-color: #fafbfc;
+  --el-table-border-color: #eef1f5;
+  --el-table-row-hover-bg-color: #f8faff;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.el-dialog {
+  border-radius: 16px;
+}
+
+.el-dialog__header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f3f6;
+  margin-right: 0;
+}
+
+.el-dialog__title {
+  font-weight: 650;
+  font-size: 16px;
+}
+
+.el-dialog__body {
+  padding-top: 20px;
+}
+
+.el-tag {
+  border-radius: 6px;
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d7dce3;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
