@@ -3,10 +3,12 @@ package com.example.labequipmentbookingsystem.mapper;
 import com.example.labequipmentbookingsystem.dto.AnnouncementQuery;
 import com.example.labequipmentbookingsystem.entity.Announcement;
 import com.example.labequipmentbookingsystem.vo.AnnouncementVO;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+@Mapper
 public interface AnnouncementMapper {
 
     long countByQuery(AnnouncementQuery query);

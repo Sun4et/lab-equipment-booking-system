@@ -3,11 +3,13 @@ package com.example.labequipmentbookingsystem.mapper;
 import com.example.labequipmentbookingsystem.dto.BookingQuery;
 import com.example.labequipmentbookingsystem.entity.Booking;
 import com.example.labequipmentbookingsystem.vo.BookingVO;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Mapper
 public interface BookingMapper {
 
     int insert(Booking booking);

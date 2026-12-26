@@ -1,10 +1,12 @@
 package com.example.labequipmentbookingsystem.mapper;
 
 import com.example.labequipmentbookingsystem.entity.Laboratory;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+@Mapper
 public interface LaboratoryMapper {
 
     List<Laboratory> selectAll();

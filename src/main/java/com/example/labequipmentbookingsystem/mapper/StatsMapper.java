@@ -1,11 +1,13 @@
 package com.example.labequipmentbookingsystem.mapper;
 
 import com.example.labequipmentbookingsystem.vo.ChartItem;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Mapper
 public interface StatsMapper {
 
     long countUsers();

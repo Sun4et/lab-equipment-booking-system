@@ -1,6 +1,5 @@
 package com.example.labequipmentbookingsystem.security;
 
-import com.example.labequipmentbookingsystem.common.Constants;
 import com.example.labequipmentbookingsystem.common.Result;
 import com.example.labequipmentbookingsystem.entity.User;
 import com.example.labequipmentbookingsystem.mapper.UserMapper;
@@ -50,13 +49,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            writeError(response, 401, "未登录，请先登录");
+            writeError(response, "未登录，请先登录");
             return;
         }
 
         String token = header.substring(7).trim();
         if (token.isEmpty()) {
-            writeError(response, 401, "未登录，请先登录");
+            writeError(response, "未登录，请先登录");
             return;
         }
 
@@ -64,34 +63,34 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Claims claims = jwtUtil.parseToken(token);
             Object uid = claims.get("uid");
             if (uid == null) {
-                writeError(response, 401, "无效的登录凭证，请重新登录");
+                writeError(response, "无效的登录凭证，请重新登录");
                 return;
             }
             User user = userMapper.selectById(Long.valueOf(String.valueOf(uid)));
             if (user == null) {
-                writeError(response, 401, "用户不存在或已被删除");
+                writeError(response, "用户不存在或已被删除");
                 return;
             }
             if (user.getStatus() == null || user.getStatus() != 1) {
-                writeError(response, 401, "账号已被禁用，请联系管理员");
+                writeError(response, "账号已被禁用，请联系管理员");
                 return;
             }
             // 用户角色以数据库为准，管理员修改角色后立即生效
             UserContext.set(new CurrentUser(user.getId(), user.getUsername(), user.getRealName(), user.getRole()));
             filterChain.doFilter(request, response);
         } catch (ExpiredJwtException e) {
-            writeError(response, 401, "登录已过期，请重新登录");
+            writeError(response, "登录已过期，请重新登录");
         } catch (JwtException | IllegalArgumentException e) {
-            writeError(response, 401, "无效的登录凭证，请重新登录");
+            writeError(response, "无效的登录凭证，请重新登录");
         } finally {
             UserContext.clear();
         }
     }
 
-    private void writeError(HttpServletResponse response, int code, String message) throws IOException {
-        response.setStatus(code);
+    private void writeError(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(401);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(objectMapper.writeValueAsString(Result.error(code, message)));
+        response.getWriter().write(objectMapper.writeValueAsString(Result.error(401, message)));
     }
 }

@@ -3,11 +3,13 @@ package com.example.labequipmentbookingsystem.mapper;
 import com.example.labequipmentbookingsystem.dto.EquipmentQuery;
 import com.example.labequipmentbookingsystem.entity.Equipment;
 import com.example.labequipmentbookingsystem.vo.EquipmentVO;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Mapper
 public interface EquipmentMapper {
 
     long countByQuery(EquipmentQuery query);
